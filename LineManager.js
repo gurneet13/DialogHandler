@@ -319,7 +319,7 @@ class LineManager {
             if(this.currentQuestion && this.currentQuestion.saveResponseToSlot) {
                 //let tObj = {};
                 //tObj[this.currentQuestion.saveResponseToSlotName] = santisedMessage.message;
-                await this.addToSlots(this.currentQuestion.saveResponseToSlotName, santisedMessage.message)
+                this.addToSlots(this.currentQuestion.saveResponseToSlotName, santisedMessage.message)
                 console.log("slots", this.slots);
 
             }
@@ -409,7 +409,7 @@ class LineManager {
     
                             //onFailure
                             if(this.currentQuestion && this.currentQuestion.validate.on_failure && this.currentQuestion.validate.on_failure.say && this.currentQuestion.validate.on_failure.say.length) {
-                                for(let message in this.currentQuestion.validate.on_failure.say) {
+                                for(let message of this.currentQuestion.validate.on_failure.say) {
                                     await this.sendMessageAfterASRTimeout(message.text, (this.currentQuestion.isASRTimeout*1000));
                                 }
                             }
@@ -426,12 +426,7 @@ class LineManager {
     
                         }
     
-                        //once nextQuestion is found, check what type of question it is and perform the needed logic, like normal question or API or conditional
-    
-                        //once logic is performed, set it as current question and fill in the appropritate slots required
-    
-                        //send the appropriate reply back to the user   
-                        return true;
+                        // unreachable — all branches above already return
                     } catch (error) {
                         throw error;
                     }
@@ -508,7 +503,7 @@ class LineManager {
 
     async checkAndReplaceDynamicSlots(str){
         var patt = /\{.*?\}/g;
-        let match ="";
+        let match = null;
         //console.log("str",str);
         while (match = patt.exec(str)) {
             //console.log("match",match)
@@ -724,9 +719,6 @@ class LineManager {
             this.decideActionForNextQuestion(nextQuestion);
             return;
         }
-
-        return;
-  
     }
 
     async isConditionMatchBasedOnSlots(question) {
@@ -877,8 +869,8 @@ class LineManager {
         }
     }
 
-    distroyInstance() {
-
+    destroyInstance() {
+        // TODO: clean up socket listeners and gRPC connection when session ends
     }
 }
 

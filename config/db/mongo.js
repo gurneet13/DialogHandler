@@ -25,9 +25,6 @@ class MongoConnector {
     // eslint-disable-next-line no-underscore-dangle
     const _this = this;
     MongoClient.connect(this.url, {
-      // reconnectInterval: 10 * 1000,
-      // reconnectTries: Number.MAX_VALUE,
-      // autoReconnect: true,
       useNewUrlParser: true,
       useUnifiedTopology: true,
     }, (err, client) => {
@@ -39,21 +36,25 @@ class MongoConnector {
           _this.startMongoDB();
         }, reconnectionTimeout);
       } else {
-        console.log(`Mongo Connected To ${_this.url}`)
+        // Log host only — never log the full URI as it contains credentials
+        try {
+          const host = new URL(_this.url).host;
+          console.log(`Mongo Connected To ${host}`);
+        } catch (_) {
+          console.log('Mongo Connected');
+        }
         _this.isConnected = true;
         _this.db = client.db(_this.database);
-        // _this.db.on('close', _this.onClose.bind(_this));
-        // _this.db.on('reconnect', _this.onReconnect.bind(_this));
       }
     });
   }
 
   onClose() {
-    console.log(`MongoDB connection was closed ${this.url}`);
+    console.log(`MongoDB connection was closed`);
   }
 
   onReconnect() {
-    console.log(`MongoDB reconnected ${this.url}`);
+    console.log(`MongoDB reconnected`);
   }
 }
 

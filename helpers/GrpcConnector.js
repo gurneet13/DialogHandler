@@ -16,41 +16,36 @@ class GrpcConnector extends EventEmitter {
         };
         this.grpcObj = null;
         this.clientStub = null;
-        //this.startGrpc();
     }
 
     startGrpc() {
-        //console.log(`${PROTO_PATH}`);
         console.log("inside startGrpc")
 
         this.grpcObj = protoLoader.loadSync(PROTO_PATH, this.loaderOptions);
-        const NLPService = grpc.loadPackageDefinition(this.grpcObj).NLPService; 
-        
+        const NLPService = grpc.loadPackageDefinition(this.grpcObj).NLPService;
+
         this.clientStub = new NLPService(
-            "localhost:50051",
+            process.env.NLP_GRPC_URL || "localhost:50051",
             grpc.credentials.createInsecure()
         );
 
         this.on('SendIntentToNLP', async (NLPDetails) => {
             try {
-                console.log("SendIntentToNLP",NLPDetails)
-                let intents = this.clientStub.GetIntents({message:NLPDetails.message}, (err, data)=>{
-                    console.log("err",err);
-                    //console.log("data",data);
-                    //console.log("intents",intents);
-                    this.emit('IntentFromNLP', data.intent)
+                console.log("SendIntentToNLP", NLPDetails);
+                this.clientStub.GetIntents({ message: NLPDetails.message }, (err, data) => {
+                    if (err) {
+                        console.log("NLP error", err);
+                        this.emit('ErrorFromNLP', err);
+                        return;
+                    }
+                    this.emit('IntentFromNLP', data.intent);
                 });
-                
-    
             } catch (error) {
-                console.log("error",error)
-                this.emit('ErrorFromNLP', error)
+                console.log("error", error);
+                this.emit('ErrorFromNLP', error);
             }
         });
     }
-
-
-
 }
 
 module.exports = GrpcConnector;
